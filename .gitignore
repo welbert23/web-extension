@@ -1,0 +1,6 @@
+*.pem
+*.crx
+*.zip
+META-INF/
+.vscode/
+.DS_Store

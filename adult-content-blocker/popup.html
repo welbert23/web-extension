@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adult Content Blocker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="unlock-screen" class="screen">
+    <div class="logo">🔒</div>
+    <h2>Extension Locked</h2>
+    <p>Enter master password to access settings.</p>
+    <input type="password" id="unlock-password" placeholder="Enter password">
+    <div id="unlock-error" class="error-text"></div>
+    <button id="unlock-btn" class="btn-primary">Unlock</button>
+  </div>
+
+  <div id="main-screen" class="screen">
+    <div class="header">
+      <h1>Blocker+</h1>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggle-blocking">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span id="domain-count">0</span><br><small>Adult Domains</small></div>
+      <div class="stat"><span id="keyword-count">0</span><br><small>Keywords</small></div>
+    </div>
+
+    <div class="stats" style="margin-top:-8px;">
+      <div class="stat ad-stat"><span id="ad-total">0</span><br><small>Ads Blocked</small></div>
+      <div class="stat ad-stat"><span id="ad-popups">0</span><br><small>Popups Blocked</small></div>
+    </div>
+
+    <div class="toggle-row" style="margin-bottom:10px;padding:6px 8px;background:#16213e;border-radius:6px;">
+      <span style="font-size:12px;font-weight:600;color:#e94560;">&#128200; Ad Blocker</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="ad-domain-badge" style="font-size:10px;color:#888;"></span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="toggle-adblocking">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="report-bar">
+      <span class="report-label">&#128202; ADULT MONITORING</span>
+      <button id="export-csv-btn" class="btn-export">Export CSV</button>
+    </div>
+    <div class="mini-stats">
+      <div class="mini-stat"><span id="stat-total">0</span><small>Total Blocked</small></div>
+      <div class="mini-stat"><span id="stat-today">0</span><small>Today</small></div>
+      <div class="mini-stat"><span id="stat-week">0</span><small>This Week</small></div>
+      <div class="mini-stat"><span id="stat-domains">0</span><small>Unique Sites</small></div>
+    </div>
+    <div class="breakdown" id="breakdown"></div>
+    <div class="top-domains" id="top-domains"></div>
+
+    <div class="section">
+      <div class="section-header" data-target="password-panel">
+        <span>Password Protection</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div id="password-panel" class="section-body">
+        <div id="password-set-section">
+          <p>Set a master password to protect extension settings.</p>
+          <input type="password" id="new-password" placeholder="New password (min 4 chars)">
+          <input type="password" id="confirm-password" placeholder="Confirm password">
+          <div id="password-error" class="error-text"></div>
+          <button id="set-password-btn" class="btn-primary">Set Password</button>
+        </div>
+        <div id="password-change-section" style="display:none;">
+          <p>Password is currently set.</p>
+          <input type="password" id="old-password" placeholder="Current password">
+          <input type="password" id="new-password-2" placeholder="New password (min 4 chars)">
+          <input type="password" id="confirm-password-2" placeholder="Confirm password">
+          <div id="password-change-error" class="error-text"></div>
+          <button id="change-password-btn" class="btn-primary">Change Password</button>
+          <button id="remove-password-btn" class="btn-danger">Remove Password</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header" data-target="custom-list">
+        <span>Custom Blocklist</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div id="custom-list" class="section-body">
+        <p>Add custom domains or keywords to block.</p>
+        <div class="input-row">
+          <input type="text" id="custom-domain-input" placeholder="e.g. example.com">
+          <button id="add-domain-btn" class="btn-small">Add</button>
+        </div>
+        <div id="domain-status" class="status-text"></div>
+        <div class="input-row" style="margin-top:8px;">
+          <input type="text" id="custom-keyword-input" placeholder="e.g. adult keyword">
+          <button id="add-keyword-btn" class="btn-small">Add</button>
+        </div>
+        <div id="keyword-status" class="status-text"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header" data-target="ad-stats-panel">
+        <span>Ad Blocker Stats <span id="ad-badge" class="badge">0</span></span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div id="ad-stats-panel" class="section-body">
+        <div class="mini-stats">
+          <div class="mini-stat"><span id="ad-stat-total">0</span><small>Total Ads</small></div>
+          <div class="mini-stat"><span id="ad-stat-popups">0</span><small>Popups</small></div>
+          <div class="mini-stat"><span id="ad-stat-today">0</span><small>Today</small></div>
+          <div class="mini-stat"><span id="ad-stat-week">0</span><small>This Week</small></div>
+        </div>
+        <div class="top-domains" id="ad-top-domains"></div>
+        <div id="ad-history-list"><p style="color:#888;">No ads blocked yet.</p></div>
+        <div class="ad-source-section" style="margin-top:10px;padding-top:10px;border-top:1px solid #333;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:11px;font-weight:600;color:#999;">&#128230; Ad Domain Source</span>
+            <span id="ad-domain-count" style="font-size:11px;color:#888;"></span>
+          </div>
+          <div id="ad-domain-status" style="font-size:11px;color:#888;margin-bottom:6px;"></div>
+          <button id="update-ad-domains-btn" class="btn-small" style="background:#2980b9;">Update from Web</button>
+          <button id="reset-ad-domains-btn" class="btn-small" style="background:#666;margin-left:4px;">Reset to Built-in</button>
+        </div>
+        <button id="clear-ad-history-btn" class="btn-danger btn-small" style="margin-top:8px;">Clear Ad History</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header" data-target="site-manager-panel">
+        <span>&#127760; Site Manager <span id="site-manager-badge" class="badge">0</span></span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div id="site-manager-panel" class="section-body">
+        <!-- Current site quick action -->
+        <div id="current-site-bar" style="background:#0f3460;border-radius:6px;padding:8px 10px;margin-bottom:10px;">
+          <div style="font-size:11px;color:#888;margin-bottom:4px;">Current site:</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span id="current-site-domain" style="font-size:12px;font-weight:600;color:#e0e0e0;word-break:break-all;"></span>
+            <div style="display:flex;gap:4px;flex-shrink:0;">
+              <button id="approve-current-btn" class="btn-small" style="background:#27ae60;font-size:11px;padding:4px 8px;">✓ Approve Ads Off</button>
+              <button id="block-current-btn" class="btn-small" style="background:#e74c3c;font-size:11px;padding:4px 8px;">✗ Force Block</button>
+            </div>
+          </div>
+          <div id="current-site-status" style="font-size:11px;margin-top:4px;min-height:14px;"></div>
+        </div>
+
+        <!-- Tabs -->
+        <div style="display:flex;gap:4px;margin-bottom:8px;">
+          <button id="tab-approved" class="site-tab site-tab-active">✓ Approved <span id="approved-count" class="badge" style="background:#27ae60;">0</span></button>
+          <button id="tab-blocked" class="site-tab">✗ Blocked <span id="blocked-count" class="badge" style="background:#e74c3c;">0</span></button>
+        </div>
+
+        <!-- Add manually -->
+        <div class="input-row" style="margin-bottom:8px;">
+          <input type="text" id="site-input" placeholder="e.g. example.com">
+          <button id="add-approved-btn" class="btn-small" style="background:#27ae60;">Approve</button>
+          <button id="add-blocked-btn" class="btn-small" style="background:#e74c3c;">Block</button>
+        </div>
+        <div id="site-add-status" class="status-text"></div>
+
+        <!-- List -->
+        <div id="site-list" style="max-height:200px;overflow-y:auto;margin-top:6px;"></div>
+        <button id="clear-site-manager-btn" class="btn-danger btn-small" style="margin-top:8px;">Clear All</button>
+      </div>
+    </div>
+
+    <div class="section">
+        <span>Adult Block History <span id="history-count" class="badge">0</span></span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div id="history-panel" class="section-body">
+        <div id="history-list"><p style="color:#888;">No blocked content recorded.</p></div>
+        <button id="clear-history-btn" class="btn-danger btn-small" style="margin-top:8px;">Clear All Blocked</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header" data-target="fulllog-panel">
+        <span>Full Browsing Log <span id="fulllog-count" class="badge">0</span></span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div id="fulllog-panel" class="section-body">
+        <div class="toggle-row" style="margin-bottom:8px;">
+          <span style="font-size:12px;">Enable full browsing log</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-fulllog">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <p style="font-size:11px;color:#666;margin-bottom:8px;">Records ALL sites visited (blocked or not). Max 2000 entries.</p>
+        <div id="fulllog-list"><p style="color:#888;">Full log is disabled.</p></div>
+        <button id="clear-fulllog-btn" class="btn-danger btn-small" style="margin-top:8px;">Clear Full Log</button>
+        <button id="export-fulllog-btn" class="btn-export btn-small" style="margin-top:8px;margin-left:6px;">Export Full Log CSV</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header" data-target="about-panel">
+        <span>About</span>
+        <span class="arrow">&#9654;</span>
+      </div>
+      <div id="about-panel" class="section-body">
+        <p>Blocker+ v2.2.1</p>
+        <p>Blocks adult/18+ content and all types of ads. Sponsored post hiding on Facebook, Instagram, X/Twitter, TikTok. Video ad skip on YouTube & YouTube Music. Features domain filtering, keyword scanning, age-gate detection, ad network blocking, popup blocking, ad element hiding, and password protection.</p>
+        <p class="warning">Note: No filter is 100% accurate. Report false positives to the developer.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
